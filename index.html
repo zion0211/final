@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>스크롤 장면 이동형 게임 템플릿</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: sans-serif;
+      height: 3000px;
+      background: #0f172a;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    /* 전체 게임 월드 */
+    #world {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 3000px;
+      height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      transition: transform 0.1s linear;
+    }
+
+    /* 땅 */
+    #ground {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 3000px;
+      height: 80px;
+      background: #1f2933;
+    }
+
+    /* 플레이어 이미지 */
+    #player {
+      position: fixed;
+      left: 80px;
+      bottom: 70px;
+      width: auto;
+      height: 300px;  /* ← 이미지 높이를 통일 (원하면 변경 가능) */
+      z-index: 10;
+      transform-origin: bottom center;
+    }
+
+    #player img {
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* 서브 캐릭터 기본틀 */
+    .character {
+      position: absolute;
+      bottom: 80px;
+      width: auto;
+      height: 300px;  /* ← 모든 서브 캐릭터 높이를 통일 */
+    }
+
+    .character img {
+      height: 100%;
+      width: auto;
+      object-fit: contain;
+      display: block;
+    }
+
+    .scene {
+      position: relative;
+      width: 600px;
+      height: 100vh;
+      padding-bottom: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .scene-box {
+      padding: 16px 20px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 12px;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    h2 {
+      margin-bottom: 8px;
+    }
+
+    p {
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    a {
+   color: #fff;   
+   text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 플레이어 (이미지 사용) -->
+  <div id="player">
+    <!-- ▼ 원하는 캐릭터 이미지로 바꿔도 됩니다 -->
+    <img src="https://cdn.imweb.me/thumbnail/20251111/4238b1212fad4.gif" alt="주인공 캐릭터">
+  </div>
+
+  <div id="world">
+    <div id="ground"></div>
+
+    <!-- 씬 1 -->
+    <div class="scene" style="background: linear-gradient(#00FFD9, #009982);">
+      <div class="scene-box">
+        <h2>소개하기</h2>
+        <a href="https://zion0211.github.io/introduce/">나를 소개하는 페이지 😎</a>
+      </div>
+
+      <!-- 서브 캐릭터 -->
+      <div class="character" style="left: 250px;">
+        <!-- ▼ 이 이미지 역시 자유롭게 변경 가능합니다 -->
+        <img src="https://cdn.imweb.me/thumbnail/20251111/a00ce8513d2fa.gif" alt="NPC 1">
+      </div>
+    </div>
+
+    <!-- 씬 2 -->
+    <div class="scene" style="background: linear-gradient(#FFB900, #996F00);">
+      <div class="scene-box">
+        <h2>오늘의 메뉴</h2>
+        <a href="https://zion0211.github.io/menu/">메뉴츄천 🍽️</a>
+      </div>
+
+      <div class="character" style="left: 200px;">
+        <!-- ▼ 다른 사진을 넣어도 높이 기준으로 맞춰집니다 -->
+        <img src="https://cdn.imweb.me/thumbnail/20251111/519b33d26aadf.gif" alt="NPC 2">
+      </div>
+    </div>
+
+    <!-- 씬 3 -->
+    <div class="scene" style="background: linear-gradient(#6561dc, #7112ff);">
+      <div class="scene-box">
+        <h2>텔레스트레이션 타이머</h2>
+        <a href="https://zion0211.github.io/timer/">시간재는 타이머 ⏰</a>
+            </div>
+      <div class="character" style="left: 200px;">
+        <!-- ▼ 원하는 이미지로 대체 가능합니다 -->
+        <img src="https://cdn.imweb.me/thumbnail/20251111/7b4099703b200.gif" alt="NPC 3">
+      </div>
+    </div>
+
+    <!-- 씬 4 -->
+    <div class="scene" style="background: linear-gradient(#e75112, #d92828); margin-right: 700px;">
+      <div class="scene-box">
+        <h2>점프게임</h2>
+        <a href="https://zion0211.github.io/jump/">속도를 조절하는 게임 🤾</a>
+      </div>
+
+      <div class="character" style="left: 200px;">
+        <!-- ▼ 자유롭게 교체 가능합니다 -->
+        <img src="https://cdn.imweb.me/thumbnail/20251111/79d363de407f8.gif" alt="NPC 4">
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const world = document.getElementById("world");
+  const player = document.getElementById("player");
+  const worldWidth = 3000;
+  const viewportWidth = window.innerWidth;
+
+  function updateWorldPosition() {
+    const maxScroll = document.body.scrollHeight - window.innerHeight || 1;
+    const progress = window.scrollY / maxScroll;
+    const maxOffset = worldWidth - viewportWidth;
+    const offsetX = -maxOffset * progress;
+    world.style.transform = `translateX(${offsetX}px)`;
+  }
+
+  // ▼ 주인공 캐릭터 흔들림 함수
+  function updatePlayerTilt() {
+    const angle = Math.sin(window.scrollY / 80) * 10; // -5° ~ +5°
+    player.style.transform = `rotate(${angle}deg)`;
+  }
+
+  // 이벤트 등록
+  window.addEventListener("scroll", () => {
+    updateWorldPosition();
+    updatePlayerTilt();
+  });
+
+  window.addEventListener("resize", updateWorldPosition);
+
+  // 초기 적용
+  updateWorldPosition();
+  updatePlayerTilt();
+</script>
+
+
+</body>
+</html>
